@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "RealEstate",
+    "slug": "rn-real-estate",
+    "version": "1.0.0",
+    "scheme": "realestate",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {},
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    }
+  }
+}
