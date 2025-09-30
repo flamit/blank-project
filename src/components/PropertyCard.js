@@ -5,7 +5,7 @@ import COLORS from '../theme/colors';
 import { useFavorites } from '../context/FavoritesContext';
 
 function formatPrice(n) {
-  return `$${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+  return `${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 }
 
 export default function PropertyCard({ item, onPress }) {
@@ -51,23 +51,14 @@ export default function PropertyCard({ item, onPress }) {
         </Text>
         <Text style={{ color: COLORS.muted }}>{item.city} • {item.type}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Spec icon="bed-outline" label={`${item.beds} bd`} />
-          <Spec icon="water-outline" label={`${item.baths} ba`} />
-          <Spec icon="resize-outline" label={`${item.area} sqft`} />
+          <Text style={{ color: COLORS.muted }}>{item.beds} bd</Text>
+          <Text style={{ color: COLORS.muted }}>{item.baths} ba</Text>
+          <Text style={{ color: COLORS.muted }}>{item.area} sqft</Text>
         </View>
         <Text style={{ marginTop: 4, fontSize: 16, fontWeight: '700', color: COLORS.primary }}>
           {formatPrice(item.price)}
         </Text>
       </View>
     </Pressable>
-  );
-}
-
-function Spec({ icon, label }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Ionicons name={icon} size={16} color={COLORS.muted} />
-      <Text style={{ color: COLORS.muted }}>{label}</Text>
-    </View>
   );
 }
