@@ -1,13 +1,13 @@
-# RealEstate — React Native (Expo) App
+# Holiday Explorer — React Native (Expo) App
 
-A simple real estate app scaffold built with Expo + React Native. It includes:
-- Property listing with cards
-- Details screen with photos and specs
-- Search and filter UI (client-side over mock data)
-- Favorites with global context
-- Bottom tabs (Home, Favorites) and a nested stack for details
+A simple holiday app built with Expo + React Native. It fetches public holidays from the Nager.Date API and lets you:
+- Browse holidays for a selected country and year
+- Search by holiday name (supports local name)
+- View details (date, country, types, global/fixed flags, counties, launch year)
+- Save favorites with global context
+- Bottom tabs (Holidays, Favorites) and a nested stack for details
 
-Note: This scaffold uses local mock data to keep things simple. You can later connect it to your API or Firebase/Hasura/Supabase.
+Data Source: https://date.nager.at/Api
 
 ## Getting Started
 
@@ -35,31 +35,31 @@ When Expo Dev Tools open, press:
 - App.js — Navigation container (Tabs + Stack)
 - src/
   - screens/
-    - HomeScreen.js — List, search and filter UI
-    - DetailsScreen.js — Property details
-    - FavoritesScreen.js — Saved properties
-  - components/ — Reusable UI components (Card, SearchBar, FilterSheet, etc.)
-  - data/
-    - properties.js — Mock property dataset
+    - HomeScreen.js — Holidays list, search, and country/year filters
+    - DetailsScreen.js — Holiday details
+    - FavoritesScreen.js — Saved holidays
+  - components/
+    - HolidayCard.js — Holiday list item card
+    - SearchBar.js — Reusable search input
   - context/
-    - FavoritesContext.js — Global favorites state
+    - FavoritesContext.js — Global favorites state (IDs + item map)
   - theme/
     - colors.js — Centralized theme colors
 
 ## Features
 
-- Browse properties with an attractive card layout
-- Search by title, city, or type
-- Filter by price and beds (client-side)
-- Save/un-save favorites and view them in a dedicated tab
+- Fetches holidays for the selected country/year from Nager.Date
+- Simple country cycle (US, GB, CA, AU, DE) via chip; year cycle between current, next, previous
+- Client-side search across name, localName, and types
+- Toggle favorites from list or detail
 - Clean theming and consistent styles
 
 ## Customization
 
 - Update theme colors in src/theme/colors.js
-- Edit mock data in src/data/properties.js
-- Add new filters in HomeScreen.js and property card component
-- Wire up your API by replacing the mock fetch in HomeScreen with your data source
+- Adjust countries list in HomeScreen.js (COUNTRIES constant)
+- Add more filters (month, type) in HomeScreen.js
+- Persist favorites across sessions by wiring AsyncStorage in FavoritesContext
 
 ## Building with EAS
 
@@ -88,5 +88,5 @@ For more details, see: https://docs.expo.dev/eas/
 ## Notes
 
 - Icons and splash are the Expo defaults. You can add your own images under /assets and reference them in app.json.
-- If you prefer TypeScript, we can convert the project and add type definitions.
-- If you want backend integration (listings, authentication, messaging), I can scaffold that too.
+- If you prefer TypeScript, I can convert the project and add type definitions.
+- If you want persistent favorites or offline caching, I can add AsyncStorage and caching strategies.

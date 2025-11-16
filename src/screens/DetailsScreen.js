@@ -1,59 +1,75 @@
 import React from 'react';
-import { Image, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../theme/colors';
 import { useFavorites } from '../context/FavoritesContext';
 
-function formatPrice(n) {
-  return `$${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+function formatDate(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch {
+    return iso;
+  }
 }
 
 export default function DetailsScreen({ route }) {
   const { item } = route.params;
   const { isFavorite, toggleFavorite } = useFavorites();
-  const fav = isFavorite(item.id);
+  const id = item.id ?? item.date + '_' + (item.countryCode || '') + '_' + (item.name || '');
+  const fav = isFavorite(id);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <View style={{ width: '100%', height: 280, backgroundColor: '#eee' }}>
-          <Image source={{ uri: item.image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-          <View
-            style={{
-              position: 'absolute',
-              right: 16,
-              top: 16,
-              backgroundColor: 'rgba(255,255,255,0.9)',
-              borderRadius: 24,
-              padding: 8
-            }}
-          >
-            <Ionicons
-              name={fav ? 'heart' : 'heart-outline'}
-              size={22}
-              color={fav ? COLORS.primary : COLORS.text}
-              onPress={() => toggleFavorite(item.id)}
-            />
-          </View>
-        </View>
-
         <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 8 }}>
-          <Text style={{ fontSize: 22, fontWeight: '800', color: COLORS.text }}>{item.title}</Text>
-          <Text style={{ color: COLORS.muted }}>{item.address}</Text>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: COLORS.primary, marginTop: 6 }}>
-            {formatPrice(item.price)}
-          </Text>
-
-          <View style={{ flexDirection: 'row', gap: 16, marginTop: 10 }}>
-            <Badge>{item.beds} bd</Badge>
-            <Badge>{item.baths} ba</Badge>
-            <Badge>{item.area} sqft</Badge>
-            <Badge>{item.type}</Badge>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ fontSize: 22, fontWeight: '800', color: COLORS.text }}>{item.name}</Text>
+            <View
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.9)',
+                borderRadius: 24,
+                padding: 8
+              }}
+            >
+              <Ionicons
+                name={fav ? 'heart' : 'heart-outline'}
+                size={22}
+                color={fav ? COLORS.primary : COLORS.text}
+                onPress={() => toggleFavorite({ ...item, id })}
+              />
+            </View>
           </View>
 
-          <Text style={{ marginTop: 16, lineHeight: 20, color: COLORS.text }}>
-            {item.description}
-          </Text>
+          {item.localName && item.localName !== item.name ? (
+            <Text style={{ color: COLORS.muted }}>{item.localName}</Text>
+          ) : null}
+
+          <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, alignItems: 'center' }}>
+            <Ionicons name="calendar" size={18} color={COLORS.muted} />
+            <Text style={{ color: COLORS.text }}>{formatDate(item.date)}</Text>
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Badge>{item.countryCode}</Badge>
+            {item.global ? <Badge>Global</Badge> : null}
+            {item.fixed ? <Badge>Fixed Date</Badge> : <Badge>Variable Date</Badge>}
+            {(item.types || []).map(t => (<Badge key={t}>{t}</Badge>))}
+          </View>
+
+          {item.counties && item.counties.length ? (
+            <View style={{ marginTop: 12 }}>
+              <Text style={{ fontWeight: '700', color: COLORS.text }}>Counties / Regions</Text>
+              <Text style={{ color: COLORS.muted }}>{item.counties.join(', ')}</Text>
+            </View>
+          ) : null}
+
+          {item.launchYear ? (
+            <View style={{ marginTop: 12 }}>
+              <Text style={{ fontWeight: '700', color: COLORS.text }}>Launch Year</Text>
+              <Text style={{ color: COLORS.muted }}>{item.launchYear}</Text>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
