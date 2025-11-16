@@ -1,52 +1,81 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, SafeAreaView, Text, View } from 'react-native';
 import COLORS from '../theme/colors';
-import PROPERTIES from '../data/properties';
-import PropertyCard from '../components/PropertyCard';
 import SearchBar from '../components/SearchBar';
+import HolidayCard from '../components/HolidayCard';
+
+const COUNTRIES = ['US', 'GB', 'CA', 'AU', 'DE'];
 
 export default function HomeScreen({ navigation }) {
   const [query, setQuery] = useState('');
-  const [minBeds, setMinBeds] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(Infinity);
+  const [country, setCountry] = useState('US');
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [holidays, setHolidays] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await fetch(`https://date.nager.at/Api/v2/PublicHolidays/${year}/${country}`);
+        const json = await res.json();
+        // normalize items with id for favorites
+        const withIds = (json || []).map(h => ({ ...h, id: h.date + '_' + country + '_' + h.name }));
+        setHolidays(withIds);
+      } catch (e) {
+        setError('Failed to load holidays. Check your connection or try another country/year.');
+        setHolidays([]);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [country, year]);
 
   const data = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PROPERTIES.filter(p => {
+    return holidays.filter(h => {
       const matchesQuery =
         q.length === 0 ||
-        p.title.toLowerCase().includes(q) ||
-        p.city.toLowerCase().includes(q) ||
-        p.type.toLowerCase().includes(q);
-      const matchesBeds = p.beds >= minBeds;
-      const matchesPrice = p.price <= maxPrice;
-      return matchesQuery && matchesBeds && matchesPrice;
+        h.name.toLowerCase().includes(q) ||
+        (h.localName || '').toLowerCase().includes(q) ||
+        (h.types || []).join(',').toLowerCase().includes(q);
+      return matchesQuery;
     });
-  }, [query, minBeds, maxPrice]);
+  }, [query, holidays]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }}>
-        <Text style={{ fontSize: 24, fontWeight: '800', color: COLORS.text }}>Discover Properties</Text>
+        <Text style={{ fontSize: 24, fontWeight: '800', color: COLORS.text }}>Discover Holidays</Text>
         <View style={{ height: 12 }} />
-        <SearchBar value={query} onChangeText={setQuery} />
+        <SearchBar value={query} onChangeText={setQuery} placeholder="Search holiday name..." />
         <View style={{ height: 12 }} />
-        <FilterRow minBeds={minBeds} setMinBeds={setMinBeds} maxPrice={maxPrice} setMaxPrice={setMaxPrice} />
+        <FilterRow country={country} setCountry={setCountry} year={year} setYear={setYear} onReset={() => { setQuery(''); }} />
       </View>
+
+      {error ? (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+          <Text style={{ color: 'red' }}>{error}</Text>
+        </View>
+      ) : null}
 
       <FlatList
         data={data}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
+        refreshing={loading}
         renderItem={({ item }) => (
-          <PropertyCard
+          <HolidayCard
             item={item}
             onPress={() => navigation.navigate('Details', { item })}
           />
         )}
         ListEmptyComponent={
           <View style={{ padding: 24 }}>
-            <Text style={{ color: COLORS.muted }}>No properties match your filters.</Text>
+            <Text style={{ color: COLORS.muted }}>{loading ? 'Loading...' : 'No holidays match your filters.'}</Text>
           </View>
         }
       />
@@ -54,20 +83,27 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function FilterRow({ minBeds, setMinBeds, maxPrice, setMaxPrice }) {
+function FilterRow({ country, setCountry, year, setYear, onReset }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-      <MiniChip label={`Beds: ${minBeds}+`} onPress={() => setMinBeds((n) => (n >= 5 ? 0 : n + 1))} />
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       <MiniChip
-        label={maxPrice === Infinity ? 'Max: Any' : `Max: $${maxPrice / 1000}k`}
+        label={`Country: ${country}`}
         onPress={() => {
-          const steps = [Infinity, 300000, 500000, 800000];
-          const i = steps.indexOf(maxPrice);
-          const next = steps[(i + 1) % steps.length];
-          setMaxPrice(next);
+          const i = COUNTRIES.indexOf(country);
+          const next = COUNTRIES[(i + 1) % COUNTRIES.length];
+          setCountry(next);
         }}
       />
-      <MiniChip label="Reset" onPress={() => { setMinBeds(0); setMaxPrice(Infinity); setQuery(''); }} />
+      <MiniChip
+        label={`Year: ${year}`}
+        onPress={() => {
+          const options = [new Date().getFullYear(), new Date().getFullYear() + 1, new Date().getFullYear() - 1];
+          const i = options.indexOf(year);
+          const next = options[(i + 1) % options.length];
+          setYear(next);
+        }}
+      />
+      <MiniChip label="Reset" onPress={() => { setCountry('US'); setYear(new Date().getFullYear()); onReset(); }} />
     </View>
   );
 }

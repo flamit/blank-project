@@ -18,7 +18,7 @@ function HomeStack() {
   return (
     <Stack.Navigator>
       <Stack.Screen name="Browse" component={HomeScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="Details" component={DetailsScreen} options={{ title: 'Property' }} />
+      <Stack.Screen name="Details" component={DetailsScreen} options={{ title: 'Holiday' }} />
     </Stack.Navigator>
   );
 }
@@ -42,16 +42,12 @@ export default function App() {
             tabBarActiveTintColor: COLORS.primary,
             tabBarInactiveTintColor: '#999',
             tabBarIcon: ({ color, size }) => {
-              const map = {
-                Home: 'home',
-                Favorites: 'heart',
-              };
-              const name = route.name === 'Home' ? 'home' : 'heart';
-              return <Ionicons name={route.name === 'Home' ? 'home' : 'heart'} size={size} color={color} />;
+              const name = route.name === 'Home' ? 'calendar' : 'heart';
+              return <Ionicons name={name} size={size} color={color} />;
             },
           })}
         >
-          <Tab.Screen name="Home" component={HomeStack} />
+          <Tab.Screen name="Home" component={HomeStack} options={{ title: 'Holidays' }} />
           <Tab.Screen name="Favorites" component={FavoritesScreen} />
         </Tab.Navigator>
       </NavigationContainer>
